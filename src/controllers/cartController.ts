@@ -277,56 +277,60 @@ export const updateCartItem = async (req: Request, res: Response) => {
   }
 };
 
-export const removeCartItem = async(req: Request, res: Response)=>{
-    try{
-        const userId = req.user?.userId;
-        const {itemId} = req.params;
 
-        if(!userId){
-            return res.status(401).json({
-              success: false,
-              message: "Unauthorized",
-            });
-        }
+export const removeCartItem = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.userId;
+    const { itemId } = req.params;
 
-        const cart = await prisma.cart.findUnique({
-            where: {userId},
-        });
-
-        if(!cart){
-            return res.status(404).json({
-                success: false,
-                message: "Cart not found",
-            });
-        }
-
-        const cartItem = await prisma.cartItem.findFirst({
-            where:{
-                id: itemId,
-                cartId: cart.id, 
-            },
-        });
-
-        if(!cartItem){
-            return res.status(404).json({
-                success: false,
-                message: "Cart item not found",
-            });
-        }
-
-        await res.status(200).json({
-            success: true,
-            message: "Cart item remove successfully",
-        });
-
-    }catch(error){
-        console.error("Remove cart item error:", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to remove cart item",
-        });
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
     }
+
+    const cart = await prisma.cart.findUnique({
+      where: { userId },
+    });
+
+    if (!cart) {
+      return res.status(404).json({
+        success: false,
+        message: "Cart not found",
+      });
+    }
+
+    const cartItem = await prisma.cartItem.findFirst({
+      where: {
+        id: itemId,
+        cartId: cart.id,
+      },
+    });
+
+    if (!cartItem) {
+      return res.status(404).json({
+        success: false,
+        message: "Cart item not found",
+      });
+    }
+
+    await prisma.cartItem.delete({
+      where: { id: itemId },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Cart item removed successfully",
+    });
+  } catch (error) {
+    console.error("Remove cart item error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to remove cart item",
+    });
+  }
 };
 
 export const clearCart = async (req: Request, res: Response)=>{
